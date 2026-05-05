@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmar Presença — Julia & Bruno</title>
+  <meta name="description" content="Confirme sua presença no casamento de [Nome 1] e [Nome 2]." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    .rsvp-hero {
+      text-align: center;
+      padding: 80px 24px 60px;
+      background: linear-gradient(160deg, var(--color-bg) 60%, var(--color-primary-light) 100%);
+    }
+
+    .rsvp-hero__icon { font-size: 3rem; margin-bottom: 16px; }
+
+    .rsvp-hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 16px;
+    }
+
+    .rsvp-hero p {
+      color: var(--color-text-muted);
+      max-width: 500px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+    }
+
+    /* Deadline badge */
+    .deadline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-size: .85rem;
+      color: var(--color-text-muted);
+      margin-top: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .deadline-badge strong { color: var(--color-primary); }
+
+    /* Companions input dinâmico */
+    .companion-entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .companion-entry input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: .95rem;
+      color: var(--color-text);
+      background: var(--color-bg);
+      outline: none;
+    }
+
+    .companion-entry input:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(176,141,110,.15);
+    }
+
+    .remove-companion {
+      background: none;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+      transition: all .2s;
+    }
+
+    .remove-companion:hover {
+      border-color: #e74c3c;
+      color: #e74c3c;
+    }
+
+    .add-companion-btn {
+      background: none;
+      border: 1px dashed var(--color-primary);
+      border-radius: 8px;
+      padding: 10px 16px;
+      width: 100%;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: .88rem;
+      color: var(--color-primary);
+      transition: all .2s;
+      margin-top: 4px;
+    }
+
+    .add-companion-btn:hover {
+      background: rgba(176,141,110,.07);
+    }
+
+    /* Checkbox estilizado */
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checkbox-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: .93rem;
+    }
+
+    .checkbox-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Seção de sucesso */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .success-screen.visible { display: block; }
+
+    .success-screen__icon { font-size: 4rem; margin-bottom: 24px; }
+
+    .success-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 16px;
+      color: var(--color-primary);
+    }
+
+    .success-screen p {
+      color: var(--color-text-muted);
+      margin-bottom: 32px;
+    }
+
+    /* Contador de confirmações */
+    .rsvp-stats {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .rsvp-stat {
+      text-align: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--card-radius);
+      padding: 16px 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .rsvp-stat__number {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      color: var(--color-primary);
+      display: block;
+    }
+
+    .rsvp-stat__label {
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGAÇÃO -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <span class="nav__logo">Julia & Bruno</span>
+      <button class="nav__toggle" aria-label="Menu" id="navToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="index.html">Informações</a></li>
+        <li><a href="presentes.html">Presentes</a></li>
+        <li><a href="confirmacao.html" class="active">Confirmar Presença</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="rsvp-hero">
+    <div class="rsvp-hero__icon">💌</div>
+    <h1>Confirme sua Presença</h1>
+    <p>
+      Sua presença é o maior presente. Por favor, confirme até a data abaixo
+      para que possamos nos preparar para recebê-la da melhor forma.
+    </p>
+    <!-- TROQUE PELA DATA LIMITE REAL -->
+    <div class="deadline-badge">
+      📅 Confirme até <strong>[Dia de Mês de Ano]</strong>
+    </div>
+  </header>
+
+  <!-- FORMULÁRIO -->
+  <section class="section">
+    <div class="section__inner">
+
+      <!-- Tela de sucesso (aparece após envio) -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-screen__icon">🎉</div>
+        <h2>Confirmação recebida!</h2>
+        <p>
+          Obrigado, <strong id="successName"></strong>!<br />
+          Mal podemos esperar para celebrar com você.
+        </p>
+        <a href="presentes.html" class="btn btn--primary">Ver lista de presentes</a>
+      </div>
+
+      <!-- Formulário principal -->
+      <form class="form-wrapper" id="rsvpForm" novalidate>
+
+        <div class="form-group">
+          <label for="nome">Nome completo *</label>
+          <input type="text" id="nome" name="nome" placeholder="Seu nome completo" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">E-mail *</label>
+            <input type="email" id="email" name="email" placeholder="seu@email.com" required />
+          </div>
+          <div class="form-group">
+            <label for="telefone">WhatsApp</label>
+            <input type="tel" id="telefone" name="telefone" placeholder="(11) 99999-9999" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Você vai comparecer? *</label>
+          <div class="radio-group">
+            <div class="radio-option">
+              <input type="radio" id="sim" name="confirmacao" value="Sim" required />
+              <label for="sim">✅ Sim, estarei lá!</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" id="nao" name="confirmacao" value="Não" />
+              <label for="nao">😢 Não poderei ir</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção de acompanhantes (aparece ao clicar "Sim") -->
+        <div class="companions-section" id="companionsSection">
+
+          <div class="form-group">
+            <label>Acompanhantes</label>
+            <p style="font-size:.85rem; color:var(--color-text-muted); margin-bottom:12px;">
+              Adicione o nome de cada acompanhante que virá com você.
+            </p>
+            <div id="companionsList">
+              <!-- entradas adicionadas dinamicamente -->
+            </div>
+            <button type="button" class="add-companion-btn" id="addCompanionBtn">
+              + Adicionar acompanhante
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Restrições alimentares</label>
+            <div class="checkbox-group">
+              <label class="checkbox-option">
+                <input type="checkbox" name="restricoes" value="Vegetariano" />
+                Vegetariano
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="restricoes" value="Vegano" />
+                Vegano
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="restricoes" value="Sem glúten" />
+                Sem glúten
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="restricoes" value="Sem lactose" />
+                Sem lactose
+              </label>
+              <label class="checkbox-option">
+                <input type="checkbox" name="restricoes" value="Alergia a frutos do mar" />
+                Alergia a frutos do mar
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="outraRestricao">Outra restrição</label>
+            <input type="text" id="outraRestricao" name="outraRestricao" placeholder="Descreva se necessário" />
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label for="mensagem">Mensagem para os noivos</label>
+          <textarea id="mensagem" name="mensagem" placeholder="Deixe um recadinho carinhoso... 💕"></textarea>
+        </div>
+
+        <div class="form-submit">
+          <button type="submit" class="btn btn--primary" id="submitBtn">
+            Confirmar presença
+          </button>
+          <div class="form-message" id="formMessage"></div>
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p class="footer__title">Julia & Bruno</p>
+    <p class="footer__subtitle">26 de Junho de 2027 · Iracemápolis, SP</p>
+    <p>Feito com amor</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // ================================================================
+    // RSVP FORM LOGIC
+    // ================================================================
+
+    // Mostrar/ocultar seção de acompanhantes
+    document.querySelectorAll('input[name="confirmacao"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const section = document.getElementById('companionsSection');
+        if (radio.value === 'Sim' && radio.checked) {
+          section.classList.add('visible');
+        } else {
+          section.classList.remove('visible');
+        }
+      });
+    });
+
+    // Adicionar acompanhante
+    document.getElementById('addCompanionBtn').addEventListener('click', () => {
+      const list = document.getElementById('companionsList');
+      const entry = document.createElement('div');
+      entry.className = 'companion-entry';
+      entry.innerHTML = `
+        <input type="text" name="acompanhante" placeholder="Nome do acompanhante" />
+        <button type="button" class="remove-companion" title="Remover">✕</button>
+      `;
+      entry.querySelector('.remove-companion').addEventListener('click', () => entry.remove());
+      list.appendChild(entry);
+      entry.querySelector('input').focus();
+    });
+
+    // Submissão do formulário
+    document.getElementById('rsvpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const form    = e.target;
+      const btn     = document.getElementById('submitBtn');
+      const msgEl   = document.getElementById('formMessage');
+
+      // Validação básica
+      const nome  = form.nome.value.trim();
+      const email = form.email.value.trim();
+      const conf  = form.querySelector('input[name="confirmacao"]:checked');
+
+      if (!nome || !email || !conf) {
+        showMessage('Por favor, preencha todos os campos obrigatórios (*).',  'error');
+        return;
+      }
+
+      // Coleta de dados
+      const acompanhantes = [...form.querySelectorAll('input[name="acompanhante"]')]
+        .map(i => i.value.trim()).filter(Boolean);
+
+      const restricoes = [...form.querySelectorAll('input[name="restricoes"]:checked')]
+        .map(i => i.value);
+
+      const payload = {
+        nome,
+        email,
+        telefone:       form.telefone.value.trim(),
+        confirmacao:    conf.value,
+        acompanhantes:  acompanhantes.join(', '),
+        num_acompanhantes: acompanhantes.length,
+        restricoes:     restricoes.join(', '),
+        outra_restricao: form.outraRestricao ? form.outraRestricao.value.trim() : '',
+        mensagem:       form.mensagem.value.trim(),
+      };
+
+      btn.textContent = 'Enviando...';
+      btn.classList.add('btn--loading');
+      msgEl.style.display = 'none';
+
+      try {
+        // ============================================================
+        // TROQUE A URL ABAIXO PELA URL DO SEU GOOGLE APPS SCRIPT
+        // (instruções no arquivo apps-script.gs)
+        // ============================================================
+        const SCRIPT_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+
+        const resp = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+
+        const result = await resp.json();
+
+        if (result.status === 'ok') {
+          // Esconde form, mostra tela de sucesso
+          form.style.display = 'none';
+          document.getElementById('successName').textContent = nome.split(' ')[0];
+          document.getElementById('successScreen').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          throw new Error(result.message || 'Erro desconhecido');
+        }
+
+      } catch (err) {
+        showMessage(
+          'Ops! Ocorreu um erro ao enviar. Tente novamente ou entre em contato.',
+          'error'
+        );
+        btn.textContent = 'Confirmar presença';
+        btn.classList.remove('btn--loading');
+      }
+    });
+
+    function showMessage(text, type) {
+      const el = document.getElementById('formMessage');
+      el.textContent = text;
+      el.className = `form-message ${type}`;
+    }
+  </script>
+</body>
+</html>

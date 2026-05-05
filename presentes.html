@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista de Presentes — Julia & Bruno</title>
+  <meta name="description" content="Lista de presentes do casamento de [Nome 1] e [Nome 2]." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <style>
+    /* Estilos específicos desta página */
+    .gift-hero {
+      text-align: center;
+      padding: 80px 24px 60px;
+      background: linear-gradient(160deg, var(--color-bg) 60%, var(--color-primary-light) 100%);
+    }
+
+    .gift-hero__icon { font-size: 3.5rem; margin-bottom: 16px; }
+
+    .gift-hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 16px;
+    }
+
+    .gift-hero p {
+      color: var(--color-text-muted);
+      max-width: 540px;
+      margin: 0 auto 32px;
+      font-size: 1.05rem;
+    }
+
+    .gift-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Grid de presentes */
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .gift-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s, transform .2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gift-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .gift-card__img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      background: var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--color-text-muted);
+    }
+
+    .gift-card__body {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gift-card__category {
+      font-size: .72rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .gift-card__name {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      color: var(--color-text);
+      margin-bottom: 8px;
+    }
+
+    .gift-card__desc {
+      font-size: .88rem;
+      color: var(--color-text-muted);
+      flex: 1;
+      line-height: 1.55;
+    }
+
+    .gift-card__footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .gift-card__price {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--color-text);
+    }
+
+    .gift-card__price small {
+      font-weight: 300;
+      font-size: .78rem;
+      color: var(--color-text-muted);
+      display: block;
+    }
+
+    .gift-card__btn {
+      display: inline-block;
+      padding: 8px 18px;
+      background: var(--color-primary);
+      color: #fff;
+      border-radius: 50px;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      transition: background .2s;
+    }
+
+    .gift-card__btn:hover { background: var(--color-text); opacity: 1; }
+
+    /* Badge "comprado" */
+    .gift-card.purchased {
+      opacity: .55;
+      pointer-events: none;
+    }
+
+    .gift-card.purchased .gift-card__btn {
+      background: var(--color-text-muted);
+    }
+
+    /* Filtros */
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 32px;
+    }
+
+    .filter-btn {
+      padding: 6px 18px;
+      border-radius: 50px;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      font-size: .82rem;
+      cursor: pointer;
+      font-family: var(--font-body);
+      color: var(--color-text-muted);
+      transition: all .2s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: rgba(176,141,110,.07);
+    }
+
+    /* Nota de pix */
+    .pix-card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--card-radius);
+      padding: 32px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pix-card__icon { font-size: 2.5rem; margin-bottom: 16px; }
+
+    .pix-card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+    }
+
+    .pix-card p {
+      color: var(--color-text-muted);
+      margin-bottom: 20px;
+      font-size: .95rem;
+    }
+
+    .pix-key {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: .95rem;
+      font-weight: 700;
+      justify-content: space-between;
+    }
+
+    .pix-copy-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px;
+      border-radius: 4px;
+      transition: background .2s;
+      color: var(--color-primary);
+    }
+
+    .pix-copy-btn:hover { background: var(--color-border); }
+
+    .pix-copied {
+      font-size: .8rem;
+      color: var(--color-secondary);
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGAÇÃO -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <span class="nav__logo">Julia & Bruno</span>
+      <button class="nav__toggle" aria-label="Menu" id="navToggle">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="index.html">Informações</a></li>
+        <li><a href="presentes.html" class="active">Presentes</a></li>
+        <li><a href="confirmacao.html">Confirmar Presença</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="gift-hero">
+    <div class="gift-hero__icon">🎁</div>
+    <h1>Lista de Presentes</h1>
+    <p>
+      A melhor forma de nos presentear é com a sua presença. Mas se quiser nos dar um mimo,
+      escolha algo abaixo ou utilize nossa chave PIX.
+    </p>
+    <div class="gift-actions">
+      <!-- Opção 1: link para lista externa (Icasei, Amazon, etc.) -->
+      <!-- <a class="btn btn--primary" href="[URL_DA_LISTA_EXTERNA]" target="_blank" rel="noopener">Ver lista completa →</a> -->
+
+      <a class="btn btn--outline" href="#pix">Presentear via PIX</a>
+    </div>
+  </header>
+
+  <!-- LISTA DE PRESENTES -->
+  <section class="section">
+    <div class="section__inner">
+
+      <!-- Filtros por categoria -->
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all">Todos</button>
+        <button class="filter-btn" data-filter="cozinha">Cozinha</button>
+        <button class="filter-btn" data-filter="casa">Casa</button>
+        <button class="filter-btn" data-filter="eletrodomesticos">Eletrodomésticos</button>
+        <button class="filter-btn" data-filter="decoracao">Decoração</button>
+        <button class="filter-btn" data-filter="viagem">Viagem</button>
+      </div>
+
+      <div class="gift-grid" id="giftGrid">
+
+        <!-- ====================================================
+             PRESENTES — substitua pelo conteúdo real
+             Copie/cole o bloco .gift-card para adicionar itens.
+             Para marcar como comprado, adicione a classe "purchased"
+             no .gift-card.
+             ==================================================== -->
+
+        <div class="gift-card" data-category="cozinha">
+          <div class="gift-card__img">🍳</div>
+          <div class="gift-card__body">
+            <span class="gift-card__category">Cozinha</span>
+            <h3 class="gift-card__name">[Nome do presente]</h3>
+            <p class="gift-card__desc">[Breve descrição do item]</p>
+          </div>
+          <div class="gift-card__footer">
+            <div class="gift-card__price">
+              R$ [000]<small>aprox.</small>
+            </div>
+            <a class="gift-card__btn" href="#" target="_blank" rel="noopener">Comprar</a>
+          </div>
+        </div>
+
+        <div class="gift-card" data-category="casa">
+          <div class="gift-card__img">🛋️</div>
+          <div class="gift-card__body">
+            <span class="gift-card__category">Casa</span>
+            <h3 class="gift-card__name">[Nome do presente]</h3>
+            <p class="gift-card__desc">[Breve descrição do item]</p>
+          </div>
+          <div class="gift-card__footer">
+            <div class="gift-card__price">
+              R$ [000]<small>aprox.</small>
+            </div>
+            <a class="gift-card__btn" href="#" target="_blank" rel="noopener">Comprar</a>
+          </div>
+        </div>
+
+        <div class="gift-card" data-category="eletrodomesticos">
+          <div class="gift-card__img">📺</div>
+          <div class="gift-card__body">
+            <span class="gift-card__category">Eletrodomésticos</span>
+            <h3 class="gift-card__name">[Nome do presente]</h3>
+            <p class="gift-card__desc">[Breve descrição do item]</p>
+          </div>
+          <div class="gift-card__footer">
+            <div class="gift-card__price">
+              R$ [000]<small>aprox.</small>
+            </div>
+            <a class="gift-card__btn" href="#" target="_blank" rel="noopener">Comprar</a>
+          </div>
+        </div>
+
+        <div class="gift-card" data-category="decoracao">
+          <div class="gift-card__img">🌿</div>
+          <div class="gift-card__body">
+            <span class="gift-card__category">Decoração</span>
+            <h3 class="gift-card__name">[Nome do presente]</h3>
+            <p class="gift-card__desc">[Breve descrição do item]</p>
+          </div>
+          <div class="gift-card__footer">
+            <div class="gift-card__price">
+              R$ [000]<small>aprox.</small>
+            </div>
+            <a class="gift-card__btn" href="#" target="_blank" rel="noopener">Comprar</a>
+          </div>
+        </div>
+
+        <div class="gift-card" data-category="viagem">
+          <div class="gift-card__img">✈️</div>
+          <div class="gift-card__body">
+            <span class="gift-card__category">Viagem</span>
+            <h3 class="gift-card__name">Fundo lua de mel</h3>
+            <p class="gift-card__desc">Contribua para tornar nossa lua de mel ainda mais especial!</p>
+          </div>
+          <div class="gift-card__footer">
+            <div class="gift-card__price">
+              Qualquer valor<small>via PIX</small>
+            </div>
+            <a class="gift-card__btn" href="#pix">Contribuir</a>
+          </div>
+        </div>
+
+        <div class="gift-card" data-category="cozinha">
+          <div class="gift-card__img">☕</div>
+          <div class="gift-card__body">
+            <span class="gift-card__category">Cozinha</span>
+            <h3 class="gift-card__name">[Nome do presente]</h3>
+            <p class="gift-card__desc">[Breve descrição do item]</p>
+          </div>
+          <div class="gift-card__footer">
+            <div class="gift-card__price">
+              R$ [000]<small>aprox.</small>
+            </div>
+            <a class="gift-card__btn" href="#" target="_blank" rel="noopener">Comprar</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PIX -->
+  <section class="section section--alt" id="pix">
+    <div class="section__inner">
+      <div class="section__header">
+        <h2>Presentear via PIX</h2>
+        <div class="section__divider"></div>
+        <p class="section__subtitle">
+          Prefere praticidade? Nos presenteie via PIX e escolha o valor que quiser.
+        </p>
+      </div>
+
+      <div class="pix-card">
+        <div class="pix-card__icon">💚</div>
+        <h3>Chave PIX</h3>
+        <p>Copie a chave abaixo e faça a transferência pelo seu banco.</p>
+
+        <div class="pix-key">
+          <span id="pixKey">[sua-chave-pix@email.com]</span>
+          <button class="pix-copy-btn" onclick="copyPix()" title="Copiar chave PIX">📋</button>
+        </div>
+        <p class="pix-copied" id="pixCopied">✅ Chave copiada!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p class="footer__title">Julia & Bruno</p>
+    <p class="footer__subtitle">26 de Junho de 2027 · Iracemápolis, SP</p>
+    <p>Feito com amor</p>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    // Filtros de categoria
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.gift-card').forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Copiar chave PIX
+    function copyPix() {
+      const key = document.getElementById('pixKey').textContent;
+      navigator.clipboard.writeText(key).then(() => {
+        const msg = document.getElementById('pixCopied');
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 3000);
+      });
+    }
+  </script>
+</body>
+</html>
